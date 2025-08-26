@@ -10,7 +10,7 @@ def main():
         sys.exit(1)
     user_prompt = sys.argv[1]
     verbose = False
-    if sys.argv[2] == "--verbose":
+    if len(sys.argv) == 3 and sys.argv[2] == "--verbose":
         verbose = True
     
     load_dotenv()
