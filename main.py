@@ -1,6 +1,7 @@
 from dotenv import load_dotenv
 from functions.get_file_content import schema_get_file_content
 from functions.get_files_info import schema_get_files_info
+from functions.run_python import schema_run_python_file
 from google import genai
 from google.genai import types
 import os
@@ -10,6 +11,7 @@ available_functions = types.Tool(
     function_declarations=[
         schema_get_file_content,
         schema_get_files_info,
+        schema_run_python_file,
     ],
 )
 model_name = "gemini-2.0-flash-001"
@@ -20,6 +22,7 @@ When a user asks a question or makes a request, make a function call plan. You c
 
 - List files and directories
 - Read file contents
+- Execute Python files with optional arguments
 
 All paths you provide should be relative to the working directory. You do not need to specify the working directory in your function calls as it is automatically injected for security reasons.
 """
