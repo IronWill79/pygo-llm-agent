@@ -1,3 +1,4 @@
+from config import AGENT_MAX_CALL_LOOP
 from dotenv import load_dotenv
 from functions.call_function import call_function
 from functions.get_file_content import schema_get_file_content
@@ -46,26 +47,39 @@ def main():
     messages = [
         types.Content(role="user", parts=[types.Part(text=user_prompt)]),
     ]
-    response = client.models.generate_content(
-        model=model_name,
-        contents=messages,
-        config=types.GenerateContentConfig(
-            system_instruction=system_prompt,
-            tools=[available_functions],
-        ),
-    )
+    for i in range(0, AGENT_MAX_CALL_LOOP):
+        try:
+            response = client.models.generate_content(
+                model=model_name,
+                contents=messages,
+                config=types.GenerateContentConfig(
+                    system_instruction=system_prompt,
+                    tools=[available_functions],
+                ),
+            )
 
-    if verbose:
-        print(f"User prompt: {user_prompt}")
-    if response.function_calls:
-        for function_call in response.function_calls:
-            function_result = call_function(function_call, verbose)
-            if len(function_result.parts) < 1 or not function_result.parts[0].function_response or not function_result.parts[0].function_response.response:
-                raise Exception(f"Invalid function call response")
+            for candidate in response.candidates:
+                messages.append(candidate.content)
+            
             if verbose:
-                print(f"-> {function_result.parts[0].function_response.response}")
-    else:
-        print(response.text)
+                print(f"User prompt: {user_prompt}")
+            if response.function_calls:
+                for function_call in response.function_calls:
+                    function_result = call_function(function_call, verbose)
+                    if len(function_result.parts) < 1 or not function_result.parts[0].function_response or not function_result.parts[0].function_response.response:
+                        raise Exception(f"Invalid function call response")
+                    if verbose:
+                        print(f"-> {function_result.parts[0].function_response.response}")
+
+                    messages.append(types.Content(
+                        role="user",
+                        parts=function_result.parts
+                    ))
+            else:
+                print(response.text)
+                break
+        except Exception as e:
+            print(f"Error: {e}")
     if verbose:
         print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
         print(f"Response tokens: {response.usage_metadata.candidates_token_count}")
