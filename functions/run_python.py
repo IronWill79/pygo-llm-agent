@@ -16,8 +16,14 @@ schema_run_python_file = types.FunctionDeclaration(
             "args": types.Schema(
                 type=types.Type.ARRAY,
                 description="The arguments for the file execution",
+                items=types.Schema(
+                    type=types.Type.STRING,
+                    description="Each of the arguments passed in"
+                ),
+                nullable=True,
             ),
         },
+        required=["file_path"],
     ),
 )
 
