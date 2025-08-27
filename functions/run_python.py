@@ -46,11 +46,14 @@ def run_python_file(working_directory, file_path, args=[]):
         except Exception as e:
             return f"Error: executing Python file: {e}"
 
-        if not process_result.stdout:
             return "No output produced."
 
         result = []
-        result.append(f"STDOUT: {process_result.stdout}")
+
+        if not process_result.stdout:
+            result.append(f"STDOUT: No output produced.")
+        else:
+            result.append(f"STDOUT: {process_result.stdout}")
         if process_result.stderr:
             result.append(f"STDERR: {process_result.stderr}")
         if process_result.returncode != 0:
