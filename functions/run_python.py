@@ -1,0 +1,36 @@
+from config import AGENT_TIMEOUT
+import os
+import subprocess
+
+def run_python_file(working_directory, file_path, args=[]):
+    try:
+        working_directory_path = os.path.abspath(working_directory)
+        full_path = os.path.abspath(os.path.join(working_directory_path, file_path))
+    
+        if not full_path.startswith(working_directory_path):
+            return f'Error: Cannot execute "{file_path}" as it is outside the permitted working directory'
+
+        if not os.path.exists(full_path):
+            return f'Error: File "{file_path}" not found.'
+
+        if not full_path.endswith(".py"):
+            return f'Error: "{file_path}" is not a Python file.'
+
+        try:
+            process_result = subprocess.run(["python3", full_path, *args], capture_output=True, timeout=AGENT_TIMEOUT)
+        except Exception as e:
+            return f"Error: executing Python file: {e}"
+
+        if not process_result.stdout:
+            return "No output produced."
+
+        result = []
+        result.append(f"STDOUT: {process_result.stdout}")
+        if process_result.stderr:
+            result.append(f"STDERR: {process_result.stderr}")
+        if process_result.returncode != 0:
+            result.append(f"Process exited with code {process_result.returncode}")
+        return "\n".join(result)
+
+    except Exception as e:
+        return f'Error: {e}'
