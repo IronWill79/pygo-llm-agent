@@ -1,4 +1,5 @@
 from dotenv import load_dotenv
+from functions.call_function import call_function
 from functions.get_file_content import schema_get_file_content
 from functions.get_files_info import schema_get_files_info
 from functions.run_python import schema_run_python_file
@@ -58,7 +59,11 @@ def main():
         print(f"User prompt: {user_prompt}")
     if response.function_calls:
         for function_call in response.function_calls:
-            print(f"Calling function: {function_call.name}({function_call.args})")
+            function_result = call_function(function_call, verbose)
+            if len(function_result.parts) < 1 or not function_result.parts[0].function_response or not function_result.parts[0].function_response.response:
+                raise Exception(f"Invalid function call response")
+            if verbose:
+                print(f"-> {function_result.parts[0].function_response.response}")
     else:
         print(response.text)
     if verbose:
