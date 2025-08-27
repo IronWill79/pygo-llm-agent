@@ -1,5 +1,6 @@
-from functions.get_file_content import get_file_content
+# from functions.get_file_content import get_file_content
 # from functions.get_files_info import get_files_info
+from functions.write_file import write_file
 import unittest
 
 class TestGetFilesInfo(unittest.TestCase):
@@ -38,20 +39,32 @@ class TestGetFilesInfo(unittest.TestCase):
     #     print(result)
     #     self.assertTrue(' truncated at 10000 characters].' in result)
 
-    def test_get_file_content_calculator_main(self):
-        result = get_file_content("calculator", "main.py")
-        print(result)
+    # def test_get_file_content_calculator_main(self):
+    #     result = get_file_content("calculator", "main.py")
+    #     print(result)
     
-    def test_get_file_content_calculator_pkg_calculator(self):
-        result = get_file_content("calculator", "pkg/calculator.py")
+    # def test_get_file_content_calculator_pkg_calculator(self):
+    #     result = get_file_content("calculator", "pkg/calculator.py")
+    #     print(result)
+
+    # def test_get_file_content_calculator_slash_bin_slash_cat(self):
+    #     result = get_file_content("calculator", "/bin/cat")
+    #     print(result)
+
+    # def test_get_file_content_calculator_pkg_does_not_exist(self):
+    #     result = get_file_content("calculator", "pkg/does_not_exist.py")
+    #     print(result)
+
+    def test_write_file_calculator_lorem(self):
+        result = write_file("calculator", "lorem.txt", "wait, this isn't lorem ipsum")
         print(result)
 
-    def test_get_file_content_calculator_slash_bin_slash_cat(self):
-        result = get_file_content("calculator", "/bin/cat")
+    def test_write_file_calculator_pkg_morelorem(self):
+        result = write_file("calculator", "pkg/morelorem.txt", "lorem ipsum dolor sit amet")
         print(result)
 
-    def test_get_file_content_calculator_pkg_does_not_exist(self):
-        result = get_file_content("calculator", "pkg/does_not_exist.py")
+    def test_write_file_calculator_slash_tmp_slash_temp(self):
+        result = write_file("calculator", "/tmp/temp.txt", "this should not be allowed")
         print(result)
 
 
